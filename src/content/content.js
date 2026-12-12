@@ -18,7 +18,7 @@
     const darkClass = root.classList.contains("__ig-dark-mode") ||
       root.classList.contains("ig-dark-mode") ||
       document.body?.classList.contains("__ig-dark-mode");
-    const triplet = token.match(/(?:rgba?\()?\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})/i);
+    const triplet = token.match(/(?:rgba?\()?\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
     if (triplet) {
       const [r, g, b] = triplet.slice(1).map(Number);
       return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128 ? "dark" : "light";
@@ -27,7 +27,7 @@
     if (root.classList.contains("__ig-light-mode") ||
         document.body?.classList.contains("__ig-light-mode")) return "light";
     const background = styles.backgroundColor || getComputedStyle(document.body || root).backgroundColor;
-    const rgb = background.match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+    const rgb = background.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
     if (rgb) {
       const [r, g, b] = rgb.slice(1).map(Number);
       return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128 ? "dark" : "light";
