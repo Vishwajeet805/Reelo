@@ -31,6 +31,15 @@ with sync_playwright() as p:
     assert control.count() == 1
     assert control.get_attribute("aria-label") == "Reelo auto-scroll off"
     print("PASS floating control")
+    page.evaluate("document.documentElement.style.setProperty('--ig-primary-background', '255, 255, 255')")
+    page.wait_for_timeout(100)
+    assert control.get_attribute("data-theme") == "light"
+    assert control.evaluate("(el) => getComputedStyle(el).backgroundColor") == "rgb(255, 255, 255)"
+    page.evaluate("document.documentElement.style.setProperty('--ig-primary-background', '12, 16, 20')")
+    page.wait_for_timeout(100)
+    assert control.get_attribute("data-theme") == "dark"
+    assert control.evaluate("(el) => getComputedStyle(el).backgroundColor") == "rgb(12, 16, 20)"
+    print("PASS Instagram light/dark theme sync")
     page.add_script_tag(url=URL.replace("tests/harness.html", "src/content/content.js"))
     assert page.locator("#reelo-control").count() == 1
     print("PASS duplicate init")

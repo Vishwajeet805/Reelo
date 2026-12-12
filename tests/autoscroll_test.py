@@ -40,9 +40,11 @@ with sync_playwright() as p:
     page.wait_for_timeout(3000)
     check("duplicate ended: one move", page.evaluate(ACTIVE) == "b")
 
-    fresh(); page.click("#reelo-control"); page.wait_for_timeout(1900)
-    page.click("#reelo-control"); page.wait_for_timeout(2000)
-    check("disable during delay: cancels", page.evaluate(ACTIVE) == "a" and page.evaluate("a.loop"))
+    fresh(); page.click("#reelo-control")
+    page.evaluate("a.dispatchEvent(new Event('ended'))")
+    page.click("#reelo-control")
+    page.wait_for_timeout(500)
+    check("disable during 100ms delay: cancels", page.evaluate(ACTIVE) == "a" and page.evaluate("a.loop"))
 
     fresh(); page.evaluate("b.remove(); c.remove(); document.querySelector('#next-reel').remove()"); page.click("#reelo-control")
     page.wait_for_timeout(4000)
