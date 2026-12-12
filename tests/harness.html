@@ -1,8 +1,17 @@
 <!doctype html><meta charset="utf-8"><title>Reelo harness</title>
-<style>body{margin:0}video{display:block;width:300px;height:90vh;margin:5vh auto;background:#223}</style>
+<style>body{margin:0}video{display:block;width:300px;height:90vh;margin:5vh auto;background:#223}#next-reel{position:fixed;right:20px;top:50%;z-index:10}</style>
 <video id="a" muted></video><video id="b" muted></video><video id="c" muted></video>
+<div id="next-reel" aria-label="Navigate to next Reel" role="button" tabindex="0">Next</div>
 <script>window.REELO_TEST = true;</script>
 <script src="../src/content/video-detector.js"></script>
 <script src="../src/content/playback.js"></script>
 <script src="../src/content/navigation.js"></script>
+<script>
+document.querySelector('#next-reel').addEventListener('click', () => {
+  const current = Reelo.detector.active;
+  const videos = [...document.querySelectorAll('video')];
+  const next = videos.find(v => v !== current && v.getBoundingClientRect().top > current.getBoundingClientRect().top + 40);
+  next?.scrollIntoView({block:'start'});
+});
+</script>
 <script src="../src/content/content.js"></script>
