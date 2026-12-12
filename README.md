@@ -19,7 +19,7 @@ Reelo is a lightweight Chrome extension that detects when the current Instagram 
 - Detects the active Reel and monitors playback completion.
 - Uses Instagram's visible **Navigate to next Reel** button instead of simulated scrolling.
 - Minimal infinity control with Instagram-matched light and dark themes.
-- Reads Instagram's `--ig-primary-background` semantic colour token to detect the active theme.
+- Reads Instagram's `--ig-primary-background`, `--ig-primary-icon`, `--ig-stroke`, and `--ig-highlight-background` tokens for theme and exact control colours.
 - Auto-scroll starts **off** after each page load.
 - No account sign-in, analytics, tracking, or external data transmission.
 
@@ -28,8 +28,8 @@ Reelo is a lightweight Chrome extension that detects when the current Instagram 
 | UI role | Light mode | Dark mode |
 | --- | --- | --- |
 | Control background | `#FFFFFF` | `#0C1014` |
-| Infinity mark | `#000000` | `#F5F5F5` |
-| Border | `#DBDBDB` | `#363636` |
+| Infinity mark | `#262626` | `#F5F5F5` |
+| Border | `#DBDBDB` | `#555555` |
 | Hover background | `#EFEFEF` | `#262626` |
 
 The floating control is subtle at rest and fully visible on hover or keyboard focus. The Chrome toolbar icon uses a high-contrast white infinity mark on a near-black rounded-square tile.

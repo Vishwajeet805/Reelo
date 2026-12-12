@@ -39,9 +39,26 @@
     if (!badge) return;
     const dark = detectInstagramTheme() === "dark";
     badge.dataset.theme = dark ? "dark" : "light";
+    const styles = getComputedStyle(document.documentElement);
+    const colorToken = (name, fallback) => {
+      const value = styles.getPropertyValue(name).trim();
+      if (!value) return fallback;
+      return /^\\d{1,3}\\s*,/.test(value) ? "rgb(" + value + ")" : value;
+    };
     const palette = dark
-      ? { background: "#0C1014", foreground: "#F5F5F5", border: "#363636", hover: "#262626", activeBorder: "#F5F5F5" }
-      : { background: "#FFFFFF", foreground: "#000000", border: "#DBDBDB", hover: "#EFEFEF", activeBorder: "#000000" };
+      ? {
+          background: colorToken("--ig-primary-background", "#0C1014"),
+          foreground: colorToken("--ig-primary-icon", "#F5F5F5"),
+          border: colorToken("--ig-stroke", "#555555"),
+          hover: colorToken("--ig-highlight-background", "#262626")
+        }
+      : {
+          background: colorToken("--ig-primary-background", "#FFFFFF"),
+          foreground: colorToken("--ig-primary-icon", "#262626"),
+          border: colorToken("--ig-stroke", "#DBDBDB"),
+          hover: colorToken("--ig-highlight-background", "#EFEFEF")
+        };
+    palette.activeBorder = palette.foreground;
     badge.style.background = hovered ? palette.hover : palette.background;
     badge.style.color = palette.foreground;
     badge.style.borderColor = enabled ? palette.activeBorder : palette.border;
