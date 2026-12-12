@@ -54,7 +54,7 @@
           root.backgroundColor
         ];
         for (const value of candidates) {
-          const match = value.match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+          const match = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
           if (match) {
             const [r, g, b] = match.slice(1).map(Number);
             return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128;
@@ -107,7 +107,7 @@
     badge.setAttribute("aria-pressed", String(enabled));
     badge.setAttribute("aria-label", `Reelo auto-scroll ${enabled ? "on" : "off"}${note}`);
     badge.title = `Reelo · Auto-scroll ${enabled ? "ON" : "OFF"}${note}`;
-    badge.style.borderColor = enabled ? "rgba(139,119,255,.8)" : "rgba(160,145,255,.28)";
+    badge.style.borderColor = enabled ? (badge.dataset.theme === "dark" ? "rgba(255,255,255,.72)" : "rgba(0,0,0,.52)") : (badge.dataset.theme === "dark" ? "rgba(255,255,255,.34)" : "rgba(0,0,0,.24)");
   }
 
   async function advance(video) {
