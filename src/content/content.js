@@ -1,7 +1,7 @@
 (() => {
   if (globalThis.Reelo.detector) return;
   const DELAY_MS = 100;
-  const isReelPage = () => /^\/reels?(\/|$)/.test(location.pathname) || globalThis.REELO_TEST === true;
+  const isReelPage = () => /^\\/reels?(\\/|$)/.test(location.pathname) || globalThis.REELO_TEST === true;
   const log = (...args) => console.info("[Reelo]", ...args);
 
   let enabled = false;
@@ -19,10 +19,55 @@
     }
     if (!badge) {
       badge = document.createElement("button");
-      badge.id = "reelo-debug";
+      badge.id = "reelo-control";
       badge.type = "button";
-      badge.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:8px 12px;" +
-        "background:#11152b;color:#c4b5fd;font:12px sans-serif;border:1px solid #6d5bd0;border-radius:8px;cursor:pointer";
+      badge.setAttribute("aria-label", "Reelo auto-scroll");
+      badge.title = "Reelo · Auto-scroll";
+      badge.innerHTML = '<svg viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M24 16C18 7 13 4 8.5 7.5 2 12.5 7 25 15 24c3.2-.4 6-4 9-8 3-4 5.8-7.6 9-8 8-1 13 11.5 6.5 16.5C35 28 30 25 24 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      badge.style.cssText = [
+        "all:initial",
+        "position:fixed",
+        "top:18px",
+        "right:18px",
+        "z-index:2147483647",
+        "width:46px",
+        "height:46px",
+        "display:grid",
+        "place-items:center",
+        "box-sizing:border-box",
+        "padding:10px",
+        "border:1px solid rgba(160,145,255,.28)",
+        "border-radius:50%",
+        "background:rgba(13,16,34,.72)",
+        "color:#a99aff",
+        "opacity:.1",
+        "cursor:pointer",
+        "transition:opacity 180ms ease, color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease",
+        "backdrop-filter:blur(12px)",
+        "-webkit-backdrop-filter:blur(12px)",
+        "outline:none"
+      ].join(";");
+      const brighten = () => {
+        badge.style.opacity = "1";
+        badge.style.color = "#d9d2ff";
+        badge.style.background = "rgba(35,29,72,.94)";
+        badge.style.borderColor = "rgba(169,154,255,.9)";
+        badge.style.boxShadow = "0 0 18px rgba(139,119,255,.38)";
+        badge.style.transform = "scale(1.06)";
+      };
+      const dim = () => {
+        if (document.activeElement === badge) return;
+        badge.style.opacity = ".1";
+        badge.style.color = "#a99aff";
+        badge.style.background = "rgba(13,16,34,.72)";
+        badge.style.borderColor = "rgba(160,145,255,.28)";
+        badge.style.boxShadow = "none";
+        badge.style.transform = "scale(1)";
+      };
+      badge.addEventListener("mouseenter", brighten);
+      badge.addEventListener("mouseleave", dim);
+      badge.addEventListener("focus", brighten);
+      badge.addEventListener("blur", dim);
       badge.addEventListener("click", () => {
         enabled = !enabled;
         note = "";
@@ -34,7 +79,10 @@
       });
       document.documentElement.append(badge);
     }
-    badge.textContent = `Reelo: Auto Scroll ${enabled ? "ON" : "OFF"}${note}`;
+    badge.setAttribute("aria-pressed", String(enabled));
+    badge.setAttribute("aria-label", `Reelo auto-scroll ${enabled ? "on" : "off"}${note}`);
+    badge.title = `Reelo · Auto-scroll ${enabled ? "ON" : "OFF"}${note}`;
+    badge.style.borderColor = enabled ? "rgba(139,119,255,.8)" : "rgba(160,145,255,.28)";
   }
 
   async function advance(video) {
