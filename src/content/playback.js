@@ -1,4 +1,4 @@
-/* Detects the end of one Reel play-through, including sites that interfere with loop/ended. */
+/* Detects one completed play-through per active video element. */
 (() => {
   class PlaybackMonitor {
     constructor({ onFinish, onResume }) {
@@ -17,6 +17,8 @@
 
       const on = (type, fn) => video.addEventListener(type, fn, { signal: this.abort.signal });
       const finish = (reason) => {
+        // Keep the completion latch set until a different active video is
+        // attached. Instagram can restart the same media element at 0s.
         if (this.done) return;
         this.done = true;
         console.info("[Reelo] playback finished:", reason, {
@@ -39,29 +41,14 @@
         this.last = now;
         if (wrapped) finish("loop-wrap");
         else if (nearEnd) finish("timeupdate-near-end");
-        // Keep looping disabled so a native ended event can fire where possible.
         if (video.loop) video.loop = false;
       });
-      on("play", () => {
-        if (this.done && Number.isFinite(video.duration) &&
-            video.currentTime < video.duration - 0.75) {
-          this.done = false;
-          this.onResume();
-        }
-      });
-      on("playing", () => {
-        if (video.currentTime < 0.75 && this.done) {
-          this.done = false;
-          this.onResume();
-        }
-      });
-      on("emptied", () => {
-        this.done = false;
-        this.last = 0;
-        this.onResume();
-      });
+
+      // Do not clear completion on play/playing/emptied. Instagram may restart
+      // the same element after the end, which previously cancelled the timer.
+      // A newly detected active video resets the latch in attach().
       on("loadedmetadata", () => {
-        this.last = video.currentTime || 0;
+        if (!this.done) this.last = video.currentTime || 0;
       });
     }
 
