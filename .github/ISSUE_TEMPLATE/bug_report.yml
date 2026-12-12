@@ -1,0 +1,52 @@
+name: Bug report
+description: Report a reproducible problem with Reelo
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for helping improve Reelo. Please do not include passwords, session cookies, or private account information."
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: "Chrome 130 on Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: extension
+    attributes:
+      label: Reelo version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Instagram Reels
+        2. Enable Reelo
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant console logs
+      description: Remove usernames, URLs containing private information, and other personal data.
+    validations:
+      required: false
