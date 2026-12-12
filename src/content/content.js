@@ -23,7 +23,7 @@
       badge.type = "button";
       badge.setAttribute("aria-label", "Reelo auto-scroll");
       badge.title = "Reelo · Auto-scroll";
-      badge.innerHTML = '<svg viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M24 16C18 7 13 4 8.5 7.5 2 12.5 7 25 15 24c3.2-.4 6-4 9-8 3-4 5.8-7.6 9-8 8-1 13 11.5 6.5 16.5C35 28 30 25 24 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      badge.innerHTML = '<svg width="100%" height="100%" viewBox="0 0 48 32" aria-hidden="true" focusable="false"><path d="M24 16C18 7 13 4 8.5 7.5 2 12.5 7 25 15 24c3.2-.4 6-4 9-8 3-4 5.8-7.6 9-8 8-1 13 11.5 6.5 16.5C35 28 30 25 24 16Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       badge.style.cssText = [
         "all:initial",
         "position:fixed",
