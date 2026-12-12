@@ -36,10 +36,8 @@
         "place-items:center",
         "box-sizing:border-box",
         "padding:10px",
-        "border:1px solid rgba(160,145,255,.28)",
+        "border:1px solid",
         "border-radius:50%",
-        "background:rgba(13,16,34,.72)",
-        "color:#a99aff",
         "opacity:.1",
         "cursor:pointer",
         "transition:opacity 180ms ease, color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease",
@@ -47,23 +45,49 @@
         "-webkit-backdrop-filter:blur(12px)",
         "outline:none"
       ].join(";");
+      const isDarkInstagram = () => {
+        const root = getComputedStyle(document.documentElement);
+        const candidates = [
+          root.getPropertyValue("--ig-primary-background").trim(),
+          root.getPropertyValue("--ig-secondary-background").trim(),
+          getComputedStyle(document.body).backgroundColor,
+          root.backgroundColor
+        ];
+        for (const value of candidates) {
+          const match = value.match(/rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+          if (match) {
+            const [r, g, b] = match.slice(1).map(Number);
+            return (0.2126 * r + 0.7152 * g + 0.0722 * b) < 128;
+          }
+        }
+        return matchMedia("(prefers-color-scheme: dark)").matches;
+      };
+      let hovered = false;
+      const syncTheme = () => {
+        if (!badge) return;
+        const dark = isDarkInstagram();
+        badge.dataset.theme = dark ? "dark" : "light";
+        badge.style.background = dark ? "rgba(0,0,0,.88)" : "rgba(255,255,255,.92)";
+        badge.style.color = dark ? "#fff" : "#000";
+        badge.style.borderColor = dark ? "rgba(255,255,255,.34)" : "rgba(0,0,0,.24)";
+        badge.style.boxShadow = hovered
+          ? (dark ? "0 0 0 1px rgba(255,255,255,.22)" : "0 0 0 1px rgba(0,0,0,.16)")
+          : "none";
+      };
       const brighten = () => {
+        hovered = true;
+        syncTheme();
         badge.style.opacity = "1";
-        badge.style.color = "#d9d2ff";
-        badge.style.background = "rgba(35,29,72,.94)";
-        badge.style.borderColor = "rgba(169,154,255,.9)";
-        badge.style.boxShadow = "0 0 18px rgba(139,119,255,.38)";
         badge.style.transform = "scale(1.06)";
       };
       const dim = () => {
         if (document.activeElement === badge) return;
+        hovered = false;
+        syncTheme();
         badge.style.opacity = ".1";
-        badge.style.color = "#a99aff";
-        badge.style.background = "rgba(13,16,34,.72)";
-        badge.style.borderColor = "rgba(160,145,255,.28)";
-        badge.style.boxShadow = "none";
         badge.style.transform = "scale(1)";
       };
+      syncTheme();
       badge.addEventListener("mouseenter", brighten);
       badge.addEventListener("mouseleave", dim);
       badge.addEventListener("focus", brighten);
@@ -78,6 +102,7 @@
         render();
       });
       document.documentElement.append(badge);
+      syncTheme();
     }
     badge.setAttribute("aria-pressed", String(enabled));
     badge.setAttribute("aria-label", `Reelo auto-scroll ${enabled ? "on" : "off"}${note}`);
@@ -96,6 +121,19 @@
       render();
     }
   }
+
+  const themeObserver = new MutationObserver(() => {
+    if (badge) {
+      const wasHovered = badge.matches(":hover") || document.activeElement === badge;
+      syncTheme();
+      if (wasHovered) {
+        badge.style.opacity = "1";
+        badge.style.transform = "scale(1.06)";
+      }
+    }
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+  if (document.body) themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
 
   const monitor = new globalThis.Reelo.PlaybackMonitor({
     onResume: () => {
