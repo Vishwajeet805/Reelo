@@ -1,7 +1,7 @@
 (() => {
   if (globalThis.Reelo.detector) return;
   const DELAY_MS = 100;
-  const isReelPage = () => /^\\/reels?(\\/|$)/.test(location.pathname) || globalThis.REELO_TEST === true;
+  const isReelPage = () => /^\/reels?(\/|$)/.test(location.pathname) || globalThis.REELO_TEST === true;
   const log = (...args) => console.info("[Reelo]", ...args);
 
   let enabled = false;
