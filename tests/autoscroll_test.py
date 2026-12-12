@@ -35,7 +35,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(4500)
     check("page re-enables loop: still moves", page.evaluate(ACTIVE) == "b")
 
-    fresh(); page.click("#reelo-control"); page.wait_for_timeout(1900)
+    fresh(); page.click("#reelo-control")
     page.evaluate("a.dispatchEvent(new Event('ended')); a.dispatchEvent(new Event('ended'))")
     page.wait_for_timeout(3000)
     check("duplicate ended: one move", page.evaluate(ACTIVE) == "b")
