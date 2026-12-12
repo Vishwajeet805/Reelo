@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Reelo",
+  "version": "0.1.0",
+  "description": "Auto scroll for Instagram Reels (Phase 1: video detection).",
+  "content_scripts": [{
+    "matches": ["https://www.instagram.com/*"],
+    "js": ["src/content/video-detector.js", "src/content/content.js"],
+    "run_at": "document_idle"
+  }]
+}
