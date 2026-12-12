@@ -28,24 +28,24 @@ with sync_playwright() as p:
     fresh(); page.wait_for_timeout(4500)
     check("disabled: stays and loops", page.evaluate(ACTIVE) == "a" and page.evaluate("a.loop"))
 
-    fresh(); page.click("#reelo-debug"); page.wait_for_timeout(4500)
+    fresh(); page.click("#reelo-control"); page.wait_for_timeout(4500)
     check("ended: moves exactly one video", page.evaluate(ACTIVE) == "b")
 
-    fresh(); page.click("#reelo-debug"); page.evaluate("a.loop = true")
+    fresh(); page.click("#reelo-control"); page.evaluate("a.loop = true")
     page.wait_for_timeout(4500)
     check("page re-enables loop: still moves", page.evaluate(ACTIVE) == "b")
 
-    fresh(); page.click("#reelo-debug"); page.wait_for_timeout(1900)
+    fresh(); page.click("#reelo-control"); page.wait_for_timeout(1900)
     page.evaluate("a.dispatchEvent(new Event('ended')); a.dispatchEvent(new Event('ended'))")
     page.wait_for_timeout(3000)
     check("duplicate ended: one move", page.evaluate(ACTIVE) == "b")
 
-    fresh(); page.click("#reelo-debug"); page.wait_for_timeout(1900)
-    page.click("#reelo-debug"); page.wait_for_timeout(2000)
+    fresh(); page.click("#reelo-control"); page.wait_for_timeout(1900)
+    page.click("#reelo-control"); page.wait_for_timeout(2000)
     check("disable during delay: cancels", page.evaluate(ACTIVE) == "a" and page.evaluate("a.loop"))
 
-    fresh(); page.evaluate("b.remove(); c.remove(); document.querySelector('#next-reel').remove()"); page.click("#reelo-debug")
+    fresh(); page.evaluate("b.remove(); c.remove(); document.querySelector('#next-reel').remove()"); page.click("#reelo-control")
     page.wait_for_timeout(4000)
-    check("nothing to scroll: fails safely", "could not" in page.inner_text("#reelo-debug")
+    check("nothing to scroll: fails safely", "could not move on" in page.locator("#reelo-control").get_attribute("title")
           and page.evaluate("a.loop && !a.paused"))
     browser.close()
