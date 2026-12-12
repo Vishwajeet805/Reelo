@@ -43,7 +43,7 @@
     const colorToken = (name, fallback) => {
       const value = styles.getPropertyValue(name).trim();
       if (!value) return fallback;
-      return /^\\d{1,3}\\s*,/.test(value) ? "rgb(" + value + ")" : value;
+      return /^\d{1,3}\s*,/.test(value) ? "rgb(" + value + ")" : value;
     };
     const palette = dark
       ? {
