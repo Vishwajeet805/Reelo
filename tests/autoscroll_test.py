@@ -44,7 +44,7 @@ with sync_playwright() as p:
     page.click("#reelo-debug"); page.wait_for_timeout(2000)
     check("disable during delay: cancels", page.evaluate(ACTIVE) == "a" and page.evaluate("a.loop"))
 
-    fresh(); page.evaluate("b.remove(); c.remove()"); page.click("#reelo-debug")
+    fresh(); page.evaluate("b.remove(); c.remove(); document.querySelector('#next-reel').remove()"); page.click("#reelo-debug")
     page.wait_for_timeout(4000)
     check("nothing to scroll: fails safely", "could not" in page.inner_text("#reelo-debug")
           and page.evaluate("a.loop && !a.paused"))
