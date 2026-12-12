@@ -1,25 +1,43 @@
-# Specification
-## Product
-Detect the active Reel, and move to the next one when it ends. Controls: toggle, pause, delay, hover pause, shortcuts, saved settings. No private APIs, credentials, analytics or data transmission.
+# Product and Technical Specification
 
-## Modules
-- `video-detector.js`: tracks videos, picks the active one, calls `onChange(next, previous)`.
-- `content.js`: single initialisation, Reel-page gate, on/off button, delay (1000 ms) and logs.
-- `playback.js`: disables looping while enabled and reports one finish per play-through (`ended`, with a loop-wrap fallback).
-- `navigation.js`: scrolls to the next video (or one page), verifies, retries once only if nothing moved.
+## Product goal
 
-Classic scripts share `globalThis.Reelo` because manifest content scripts cannot be ES modules.
+Detect the active Instagram Reel and, when playback finishes while auto-scroll is enabled, move to the next Reel using Instagram's own visible **Navigate to next Reel** button.
+
+## User experience
+
+- A minimal infinity control is fixed near the top-right corner of the Instagram page.
+- The control is intentionally subtle at rest and becomes visible on hover or keyboard focus.
+- Clicking the control toggles auto-scroll on or off.
+- Auto-scroll is off after each page load; the preference is not persisted.
+- A short delay is applied after playback completion before navigation.
+
+## Architecture
+
+- `video-detector.js`: tracks candidate video elements and identifies the active Reel.
+- `playback.js`: monitors playback and reports completion once for the active video.
+- `navigation.js`: finds Instagram's visible `[aria-label="Navigate to next Reel"][role="button"]` control, clicks it, and verifies that the active Reel changes.
+- `content.js`: initializes the detector, playback monitor, floating control, and navigation timing.
+
+Classic scripts share `globalThis.Reelo` because Manifest V3 content scripts are loaded as classic scripts in the declared order.
 
 ## Event flow
-DOM mutation / intersection / scroll / resize / media event -> 100 ms throttle -> sync videos -> measure -> select -> `onChange` only on change.
 
-Finish -> delay -> recheck (same video and source, not paused) -> scroll -> verify. Disabling, changing video or replaying cancels the delay. On failure the video loops again.
+1. The detector identifies the active video on an Instagram Reel page.
+2. When auto-scroll is enabled, the playback monitor attaches to that video.
+3. Playback completion is detected.
+4. Reelo waits 100 ms and rechecks that auto-scroll is still enabled, the same video is active, and the source has not changed.
+5. The navigator clicks Instagram's visible Next Reel control.
+6. Reelo verifies whether the active video or source changed.
 
-## Selection strategy
-Only on `/reel(s)` paths in a visible tab. Visible share >= 0.6, then playing, then most visible, then nearest centre. The current video is held unless a challenger is better by 0.1, is nearer the centre, or is playing when it is not.
+If navigation cannot be verified, Reelo reports the failure in the control's accessible label/title and logs diagnostic information.
 
-## State
-Runtime only: tracked set and active video. Auto Scroll on/off is held in memory and resets on reload. No stored settings yet.
+## Privacy and permissions
+
+The manifest currently declares no extension permissions. Reelo does not use a remote backend, account credentials, analytics, or telemetry. Its content script runs only on `https://www.instagram.com/*`.
 
 ## Limitations
-Depends on Instagram using `<video>` elements. `/username/reel/...` URLs are not matched. A Reel already ended when revisited advances only after it plays again. Any Instagram DOM change needs live re-checking.
+
+- Detection depends on Instagram's current DOM, video behavior, and accessible control labels.
+- Instagram can change its interface without notice; compatibility needs re-testing after such changes.
+- Auto-scroll state is held in memory and resets after a page reload.
