@@ -29,9 +29,10 @@
       if (this.busy || !video?.isConnected) return "ignored";
       this.busy = true;
       const originalSrc = video.currentSrc || video.src;
+      const originalTop = video.getBoundingClientRect().top;
       const moved = () => this.getActive() !== video ||
         (video.currentSrc || video.src) !== originalSrc ||
-        (video.isConnected && Math.abs(video.getBoundingClientRect().top) > window.innerHeight * 0.65);
+        (video.isConnected && Math.abs(video.getBoundingClientRect().top - originalTop) > Math.max(100, window.innerHeight * 0.15));
       const verify = async () => {
         await sleep(this.verifyMs);
         // Mutation/scroll observers normally refresh this; force a detector evaluation too.
